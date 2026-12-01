@@ -96,6 +96,14 @@ The intended 2023 PVGIS file is `Timeseries_34.924_33.624_SA3_67kWp_crystSi_14_3
 
 The hourly figures are **scenario estimates**, not measured operation; rerun from the correctly dated file and version-controlled code before release. PV infrastructure allocation, lifetime/degradation, export-credit rules, grid-voltage consistency and physical electricity matching remain open.
 
+## Cyprus 2024 HFO/Diesel reconstruction (1 December 2026)
+
+A new source-based protocol documents the proposed `CY2024_HFO_Electricity_Generation` and `CY2024_Diesel_Electricity_Generation` foreground processes: [2024 HFO/Diesel LCI protocol](docs/CY2024_HFO_Diesel_LCI_2026-12-01.md).
+
+Cyprus NIR 2026 Table 3-6 reports 2024 HFO **698.9 kt**, **40.76 MJ/kg**, **2,205.0 Gg CO₂**, **77.40 g CO₂/MJ**, and diesel **321.5 kt**, **42.57 MJ/kg**, **1,004.0 Gg CO₂**, **73.30 g CO₂/MJ**. The EAC Sustainable Development Report 2024 reports **3,215,451 t CO₂** and **4,358,444 MWh**, or approximately **0.738 kg direct CO₂/kWh**. NIR direct CO₂ totals 3,209,000 t, about 0.20% lower than EAC's figure. These data permit a fleet-level direct-CO₂ cross-check, **not** a verified fuel-specific net electrical efficiency.
+
+MSFD technology efficiencies (~30–48% for relevant steam/engine/combined-cycle technologies) are scenario assumptions, not measured 2024 fuel-specific net efficiencies. Full upstream supply, emissions of NOₓ/SO₂/PM and generation shares remain unresolved. **No openLCA process has been claimed created or run** by this documentation update; the 2024 mix is still provisional. Do not equate direct stack CO₂ with cradle-to-grave climate change.
+
 ## Data-quality limitations and next steps
 
 1. **Electricity:** Build and document a **2024 Cyprus generation/consumption scenario** with official source shares, appropriate voltage level and technology-specific background processes. The original publication used **ecoinvent v3.10 Cyprus medium-voltage**; the current model uses **older low-voltage CY residual mix**. These are not interchangeable. Avoid treating national generation mix, residual supply mix and contractual GO mix as synonyms.
