@@ -1,108 +1,129 @@
 # Life Cycle Assessment of Grid- and PV-Supplied Zero Liquid Discharge in Larnaca, Cyprus
 
-**Status:** Work in progress, inventory reconstruction and background-dataset validation.   
-**Project type:** Independent research / reproducibility and scenario analysis  
-**Tools:** openLCA, Python, PVGIS, spreadsheet-based inventory audit  
-**Reference unit:** 1 m³ of recovered water
+**Status (1 December 2026):** Work in progress — foreground reconstruction, linked openLCA models and preliminary LCIA scenarios; **not a completed or validated full LCA**.  
+**Tools:** openLCA 2.7.0, Python, PVGIS, spreadsheet inventory audit  
+**Functional unit:** 1 m³ of recovered water  
+**Impact method:** EF 3.1 Method (adapted), with climate-change results reported below
 
-## Objective
+## Research objective
 
-Reconstruct the foreground Life Cycle Inventory (LCI) for **Scenario II, nanofiltration (NF) – reverse osmosis (RO) – multi-effect distillation (MED) – vapour compression (VC) Zero Liquid Discharge**, from the published supplementary **Table S14**, and evaluate how electricity supply affects environmental impacts. The intended comparison is a grid-powered reference against a physically time-matched PV-plus-grid supply, with and without appropriately defined export treatment.
+Reconstruct the life-cycle inventory of a published **NF–RO–MED–VC Zero Liquid Discharge (ZLD)** configuration (Scenario II, supplementary Table S14), then compare grid electricity with physically time-matched rooftop PV plus grid supply for a **67 kWp** PV system in Larnaca, Cyprus.
 
-This is a **model of a published treatment configuration**, not evidence that a new plant has been built or operated by the author.
+This is **independent modelling of a published configuration**, not a claim that the author constructed or operated the plant. The goal is a transparent, reproducible cradle-to-grave comparison; several material and end-of-life exchanges remain unresolved.
 
-## Source and scope
+## Primary sources and boundaries
 
-- Primary foreground source: *Applied Sciences* (2026), volume 16, issue 18, article 9362, supplementary Table S14. https://www.mdpi.com/2076-3417/16/18/9362
-- Supplementary inventory: https://www.mdpi.com/article/10.3390/app16189362/s1
+- [Applied Sciences (2026), 16(18), 9362](https://doi.org/10.3390/app16189362); [supplementary information](https://www.mdpi.com/article/10.3390/app16189362/s1), especially **Table S14**.
 - Functional unit: **1 m³ recovered water**.
-- Life-cycle modules in the source: **A1–A5** (materials, manufacturing, transport, construction), **B1** (operation and membrane-related inputs), **C2–C4** (end-of-life transport and treatment), and **D** (potential substitution credits for recovered salts).
-- Intended LCIA: Environmental Footprint midpoint indicators, conditional on consistent, available characterization data and complete background linking.
+- Intended coverage: **A1–A5** (materials, construction, transport), **B1** (operation and replacements), **C2–C4** (end of life), **D** (separately reported potential substitution credits).
+- The **2024 Cyprus electricity mix** is the intended reporting reference year, but **has not yet been implemented as a verified 2024 background dataset**. The hourly PV simulation uses 2023 meteorological data.
+- The currently linked Cyprus residual-mix datasets are older **UVEK 2022** datasets with a **2018** reference mix and European technology proxies; they must **not** be labelled as measured 2024 Cyprus electricity.
 
-## Methodology
+## Crucial correction: MED energy is already included
 
-1. Transcribe the S14 foreground exchanges into a stage-labelled register, preserving original units and full numerical precision.
-2. Build the `ZLD_Larnaca_Grid` unit process in openLCA with `Recovered water` as the reference output, **1 m³**.
-3. Connect technosphere flows to suitable providers. Document every geographical, technological, temporal, and database-version mismatch. A linked provider is necessary but does not itself establish scientific equivalence.
-4. Build the grid reference and PV-plus-grid scenario using hourly PV generation and an explicit demand profile. Do **not** equate annual PV output with instantaneous self-consumption.
-5. Model C3/C4 waste treatment with correctly directed waste flows and separately report Module D substitution credits.
-6. Run impact calculations and contribution/sensitivity checks only once the inventory and product-system links pass quality assurance.
+**Author clarification received 1 December 2026 from Dr Maria Avramidi:** Scenario II's **12.21 kWh/m³** is a **single aggregated electricity input** covering NF pumping, two-stage RO, MED and VC. The MED is heated by an **electrically heated boiler** supplying heat at **80°C**. Boiler electricity is **already included** in the 12.21 kWh/m³, and the boiler equipment is included in A1. The source study uses **ecoinvent v3.10 Cyprus medium-voltage electricity**.
 
-## Verified foreground values from Table S14
+**Therefore, adding an independent heat input to the original configuration double-counts energy.** The exploratory natural-gas heat scenarios below are retained **only as an audit trail of a rejected assumption**; they are **not valid original-configuration results** and cannot be interpreted as fuel-switching scenarios without subtracting the displaced electric-boiler demand and rebuilding the energy balance.
 
-| Stage | Exchange | Quantity per m³ recovered water | Unit |
-|---|---|---:|---|
-| A2 | Road freight, >32 t | 0.06139445 | tkm |
-| A4 | Road freight, >32 t | 0.11916150 | tkm |
-| A4 | Transoceanic sea freight | 0.09096000 | tkm |
-| A5 | Diesel burned in machine | 0.02400000 | MJ |
-| B1 | Low-voltage electricity, Cyprus | 12.21000000 | kWh |
-| B1 | Hydrochloric acid, 30% solution | 0.26300000 | kg |
-| B1 | Sodium hydroxide, 50% solution | 0.00217279 | kg |
-| B1 | Tap water | 0.05560000 | kg |
-| C2 | Road freight, >32 t | 0.01574000 | tkm |
-| C3 | Waste reinforcement recycling | 0.06994852 | kg |
-| C3 | Cake from recycling waste plastic / WEEE | 0.00064880 | kg |
-| C3 | Waste polyethylene/polypropylene recycling | 0.00356780 | kg |
-| C4 | Waste electrical/electronic equipment treatment | 0.00097333 | kg |
-| C4 | MSWI residues treatment | 0.11356783 | kg |
-| D | Avoided sodium chloride powder | 0.33677000 | kg |
-| D | Avoided sodium chloride brine solution | 0.86344000 | kg |
+## Verified / entered foreground exchanges
 
-**Important:** The full S14 also contains multiple A1 component-specific material flows and A3 steel, not exhaustively reproduced in the short table above. Consult S14 before claiming a complete transcription. The source specifies **A3 chromium steel 18/8 = 0.05833333 kg**. `Chromium steel pipe production` is a manufacturing process, not an extra mass of raw chromium steel.
+Selected quantities per 1 m³ of recovered water:
 
-### B1 membrane material totals (NF + RO)
+| Exchange | Amount | Unit | Status |
+|---|---:|---|---|
+| Electricity, operation (NF–RO–MED–VC, including electric boiler) | 12.21000 | kWh | Source aggregate |
+| Hydrochloric acid 30% | 0.26300 | kg | Entered |
+| Sodium hydroxide 50% | 0.00217279 | kg | Entered, rounded in UI |
+| Tap water | 0.05560 | kg | Entered |
+| Chromium steel 18/8, linked proxy | 0.06948 | kg | Entered; reconcile A1/A3 source distinctions |
+| Nylon 66, linked membrane proxy | 0.11000 | kg | **Unverified membrane proxy/quantity** |
+| Electronics for control units | 0.00162 | kg | Entered |
+| PET, NF + RO | 0.00055780 | kg | Entered with proxy |
+| Polyurethane rigid foam, NF + RO | 0.00016520 | kg | Entered with proxy |
+| Polypropylene, A1 components | 0.00528333 | kg | Source value |
+| Polypropylene, B1 membranes | 0.00039720 | kg | Source value |
+| Glass fibre, NF + RO | 0.00018180 | kg | Provider unresolved |
+| ABS, NF + RO | 0.00008940 | kg | Provider unresolved |
+| Polysulfone, NF + RO | 0.00008260 | kg | Provider unresolved |
+| Diesel, construction machinery | 0.02400 | MJ | Entered |
+| Road freight A2 | 0.06139445 | tkm | Entered |
+| Road freight A4 | 0.11916150 | tkm | Entered |
+| Sea freight A4 | 0.09096000 | tkm | Entered |
+| Road freight C2 | 0.01574000 | tkm | Entered |
+| Reinforcement steel recycling C3 | 0.06994852 | kg | Proxy linked |
+| Electronics disposal C4 | 0.00097333 | kg | Proxy linked |
+| Waste plastic recycling C3 | 0.00356780 | kg | Unresolved |
+| Recycling waste plastic/WEEE cake C3 | 0.00064880 | kg | Unresolved |
+| MSWI residues treatment C4 | 0.11356783 | kg | Unresolved |
+| Potential avoided NaCl powder D | 0.33677000 | kg | **Not credited** |
+| Potential avoided NaCl brine D | 0.86344000 | kg | **Not credited** |
 
-| Material | NF (kg/FU) | RO (kg/FU) | Total (kg/FU) | Modeling status at last review |
-|---|---:|---:|---:|---|
-| PET | 0.00027890 | 0.00027890 | 0.00055780 | Amorphous PET proxy linked |
-| Glass fibre | 0.00009090 | 0.00009090 | 0.00018180 | Exact dataset unresolved |
-| Polyurethane rigid foam | 0.00008260 | 0.00008260 | 0.00016520 | Regional-storage proxy linked |
-| ABS copolymer | 0.00004470 | 0.00004470 | 0.00008940 | Exact dataset unresolved |
-| Polysulfone | 0.00004130 | 0.00004130 | 0.00008260 | Exact dataset unresolved |
-| Polypropylene granulate | 0.00011390 | 0.00028330 | 0.00039720 | Linked, separate NF and RO rows |
+These rows are **not a complete, verified transcription of S14**. In particular, A1/A3 component materials, membrane technology, equipment and end-of-life coverage need further reconciliation. The original source reports A3 chromium steel 18/8 of **0.05833333 kg/FU**; pipe manufacturing must not be double-counted as an additional raw-steel mass.
 
-The source also contains **A1 polypropylene = 0.00528333 kg/FU** across NF, RO, MED and VC; it must not be confused with the **B1 membrane polypropylene = 0.00039720 kg/FU**.
+## Preliminary openLCA results
 
-## PV scenario: hourly matching, not annual netting
+**EF 3.1 Method (adapted), Climate change, kg CO₂-eq per m³ recovered water.** These figures are *model outputs*, not independently validated environmental footprints.
 
-The correctly dated PVGIS file is `Timeseries_34.924_33.624_SA3_67kWp_crystSi_14_30deg_0deg_2023_2023.csv` (2023, SARAH3, latitude 34.924, longitude 33.624, 67 kWp, 30° tilt, south-facing, 14% system loss). **Caution:** another file named `Larnaca_PV_67kWp_2023.csv` contains 2005 timestamps despite its filename; do not use it as the 2023 scenario.
+| Model / scenario | Climate change | Interpretation |
+|---|---:|---|
+| Greek-grid reference, initial foreground | 6.77560 | GR grid proxy |
+| Greek-grid reference + selected C3/C4 | 6.78127 | GR grid proxy, partial EOL |
+| PV-allocated + Greek grid | 4.76583 | Preliminary PV scenario, allocation and background not final |
+| Cyprus residual-mix grid + selected C3/C4 | 13.36598 | **Provisional comparison baseline**, not Cyprus 2024 |
+| +144 MJ natural-gas heat (40 kWhth/m³) | 24.91849 | **Excluded: additional heat double-counts original boiler electricity** |
+| +288 MJ natural-gas heat (80 kWhth/m³) | 36.47100 | **Excluded: double counting** |
+| +432 MJ natural-gas heat (120 kWhth/m³) | 48.02352 | **Excluded: double counting** |
 
-A preliminary constant-load illustration assumes 1 m³/h recovery, corresponding to **12.21 kW continuous electrical demand**. Earlier exploratory results reported approximately **112.11 MWh/year PV production**, **106.96 MWh/year ZLD electricity demand**, **42.39 MWh/year direct PV consumption**, **64.57 MWh/year grid import**, and **69.72 MWh/year surplus PV**. These are **scenario-model estimates, not measured plant operation or finalized LCA outcomes**. Recalculate from the correctly dated file and version-controlled code before publication.
+The provisional PV-vs-Greek-grid reduction is approximately **29.7%** under the current model assumptions. **Do not present this as a verified Cyprus 2024 PV benefit.**
 
-The PV model must specify plant life, annual degradation, allocation of infrastructure burdens, grid voltage/geography, and whether surplus PV receives no credit, is exported, or is handled by another justified system-expansion approach. Avoid double counting embedded PV manufacturing impacts when using an electricity-production dataset that already includes them.
+For the provisional Cyprus residual-mix case, electricity contributes **11.92110 kg CO₂-eq/m³** of **13.36598** total. Other major entries: Nylon 66 **0.90455**, steel **0.30698**, hydrochloric acid **0.14606** kg CO₂-eq/m³. The oil-electricity background is based on dated European proxies and drives much of the result.
 
-## Implementation status and outstanding issues
+The rejected natural-gas sensitivity models were calculated correctly in openLCA, but are **methodologically inapplicable** to the published plant because the heat is already electrically supplied within the aggregate operational input.
 
-**Implemented / evidenced by openLCA screenshots:** Grid unit-process structure; reference output 1 m³; 12.21 kWh electricity; main operational chemicals; selected construction and membrane materials; road and maritime transport; 0.024 MJ diesel; linked providers for many foreground inputs. The two NaCl flows were subsequently entered in the *Inputs* area, but were **not yet shown as correctly modeled avoided products**.
+## Hourly PV matching (preliminary)
 
-**Unresolved before a defensible full LCA:**
+The intended 2023 PVGIS file is `Timeseries_34.924_33.624_SA3_67kWp_crystSi_14_30deg_0deg_2023_2023.csv` (latitude 34.924, longitude 33.624, SARAH3, 67 kWp, 30° tilt, south-facing, 14% system losses). Another file named `Larnaca_PV_67kWp_2023.csv` reportedly contains **2005 timestamps**; do not treat it as 2023 data.
 
-- Exact background datasets for glass fibre, ABS copolymer, polysulfone, PVDF, copper, flat glass and chromium-steel pipe manufacturing, plus complete verification of all A1/A3 exchanges.
-- C2 0.01574000 tkm and correct C3/C4 waste-treatment direction, providers, and coverage; searches identified non-equivalent datasets but not verified matches.
-- Module D: 0.33677 kg NaCl powder and 0.86344 kg NaCl brine must be modeled as **avoided production**, not ordinary purchased inputs; report impacts both with and without these credits.
-- The openLCA electricity flow seen in screenshots is **low-voltage Greece (GR)**, while S14 specifies **Cyprus (CY)**. This is an explicit geographical proxy until replaced or justified.
-- MED thermal-energy boundary: verify whether the published 12.21 kWh/FU includes all required heating or whether external thermal input is unaccounted for.
-- Dataset provenance, licensing, background version compatibility, LCIA coverage (targeting 16 EF midpoint categories), cut-off/system model consistency, and uncertainty/sensitivity analysis.
-- Independent model validation against the publication's reference scenario and internal mass/energy consistency.
+**Illustrative constant-load assumption:** 1 m³/h recovery, 12.21 kW continuous electrical demand, 8,760 h/year.
 
-**Current verdict:** An auditable, partially linked foreground LCI and a preliminary hourly PV supply analysis. **Do not describe this as a completed cradle-to-grave LCA, ISO-certified assessment, validated 16-category comparison, or quantified PV environmental benefit.**
+| Annual quantity | Preliminary estimate |
+|---|---:|
+| PV generation | 112.11 MWh |
+| ZLD electrical demand | 106.96 MWh |
+| Direct PV self-consumption | 42.39 MWh |
+| Grid import | 64.57 MWh |
+| PV surplus | 69.72 MWh |
 
-## Suggested repository layout
+The hourly figures are **scenario estimates**, not measured operation; rerun from the correctly dated file and version-controlled code before release. PV infrastructure allocation, lifetime/degradation, export-credit rules, grid-voltage consistency and physical electricity matching remain open.
+
+## Data-quality limitations and next steps
+
+1. **Electricity:** Build and document a **2024 Cyprus generation/consumption scenario** with official source shares, appropriate voltage level and technology-specific background processes. The original publication used **ecoinvent v3.10 Cyprus medium-voltage**; the current model uses **older low-voltage CY residual mix**. These are not interchangeable. Avoid treating national generation mix, residual supply mix and contractual GO mix as synonyms.
+2. **Foreground completeness:** Reconcile all A1/A3 materials and equipment against S14. Validate membrane replacement quantities and obtain justified datasets for ABS, glass fibre, polysulfone, PVDF, copper, flat glass and pipe production.
+3. **End of life:** Complete C3/C4 treatment with composition-appropriate providers and correct waste-flow directions. Current C3/C4 are partial proxies.
+4. **Module D:** Model potential salt displacement separately, with defensible composition, quality, market substitution and avoided-production rules; report both **with** and **without** credit. Do not book the NaCl flows as purchased inputs.
+5. **PV:** Reproduce the 8,760-hour electricity balance and define PV allocation and export treatment. Verify no double counting of embedded PV manufacturing.
+6. **Validation:** Check source consistency, provider links, data provenance, uncertainty, LCIA characterization coverage (target: 16 EF midpoint categories) and comparison to published results using matched boundaries.
+7. **Reproducibility:** Publish permitted inventory registers, parameter files, scripts and appropriately licensed openLCA exports. Do not upload proprietary ecoinvent datasets.
+
+**GO/NO-GO:** GO for continued reconstruction and transparent scenario modelling. **NO-GO for claiming a completed ISO 14040/14044 full LCA, a validated 2024 Cyprus baseline, or publication-grade quantified PV benefits until the above checks pass.**
+
+## Suggested repository structure
 
 ```text
-ZLD-Larnaca-LCA/
-├── README.md
-├── data/
-│   ├── source/                 # Published supplementary LCI, citation/license permitting
-│   ├── pvgis/                  # Correctly dated 2023 hourly file
-│   └── inventory_register.csv  # Exact S14 quantities, units, stages, dataset matching
-├── models/                     # openLCA exports (when available)
-├── scripts/                    # Hourly PV / grid balance and checks
-├── results/                    # Scenario outputs, labelled preliminary/final
-└── docs/                       # Assumptions, exclusions, validation and references
+README.md
+data/
+  inventory_register.csv
+  pvgis/
+models/                # share only exports permitted by background-data licences
+scripts/               # hourly energy balance and validation
+results/               # versioned preliminary and validated outputs
+docs/
+  MODEL_STATUS_2026-12-01.md
 ```
 
-## Reference
+## Citation
 
-*Applied Sciences* (2026), **16**(18), 9362. Primary foreground inventory: supplementary Table S14. Confirm full article authors and title in the final bibliographic entry before public release.
+*Applied Sciences* (2026), **16**(18), article 9362, Scenario II, supplementary Table S14: https://doi.org/10.3390/app16189362
+
+**Author clarification:** Personal correspondence with Dr Maria Avramidi, 1 December 2026. The methodological conclusion is summarized here; the email itself is not reproduced.
